@@ -3,7 +3,7 @@
 To run:
 
 # With Litestar CLI
-litestar --app app:create_app run
+litestar --app app:create_app run --reload
 
 # With Uvicorn
 uvicorn app:create_app --factory --reload
@@ -11,6 +11,7 @@ uvicorn app:create_app --factory --reload
 
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass
 from typing import Any
 
 from litestar import Litestar, get
@@ -22,10 +23,16 @@ LifespanType = (
 )
 
 
-TODO_LIST: list[dict[str, str | bool]] = [
-    {"title": "Start writing TODO list", "done": True},
-    {"title": "???", "done": False},
-    {"title": "Profit", "done": False},
+@dataclass
+class TodoItem:
+    title: str
+    done: bool
+
+
+TODO_LIST: list[TodoItem] = [
+    TodoItem(title="Start writing TODO list", done=True),
+    TodoItem(title="???", done=False),
+    TodoItem(title="Profit", done=False),
 ]
 
 
@@ -40,7 +47,7 @@ async def get_book(book_id: int) -> dict[str, int]:
 
 
 @get("/list")
-async def get_list() -> list[dict[str, str | bool]]:
+async def get_list() -> list[TodoItem]:
     return TODO_LIST
 
 
