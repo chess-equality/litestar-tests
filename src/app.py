@@ -22,6 +22,13 @@ LifespanType = (
 )
 
 
+TODO_LIST: list[dict[str, str | bool]] = [
+    {"title": "Start writing TODO list", "done": True},
+    {"title": "???", "done": False},
+    {"title": "Profit", "done": False},
+]
+
+
 @get("/")
 async def index() -> str:
     return "Hello from Litestar Framework!"
@@ -30,6 +37,11 @@ async def index() -> str:
 @get("/books/{book_id:int}")
 async def get_book(book_id: int) -> dict[str, int]:
     return {"book_id": book_id}
+
+
+@get("/list")
+async def get_list() -> list[dict[str, str | bool]]:
+    return TODO_LIST
 
 
 def create_app(
@@ -55,7 +67,7 @@ def create_app(
         app_dependencies.update(dependencies)
 
     return Litestar(
-        route_handlers=[index, get_book],
+        route_handlers=[index, get_book, get_list],
         dependencies=app_dependencies,
         lifespan=lifespan if lifespan is not None else [],
     )
