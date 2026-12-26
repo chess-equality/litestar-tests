@@ -16,6 +16,9 @@ from typing import Any
 
 from litestar import Litestar, get
 from litestar.di import Provide
+from litestar.openapi import OpenAPIConfig
+from litestar.openapi.plugins import RedocRenderPlugin, SwaggerRenderPlugin, ScalarRenderPlugin
+from litestar.params import FromQuery
 
 # Define a clean type alias matching Litestar's exact expectation
 LifespanType = (
@@ -47,8 +50,10 @@ async def get_book(book_id: int) -> dict[str, int]:
 
 
 @get("/list")
-async def get_list() -> list[TodoItem]:
-    return TODO_LIST
+async def get_list(done: FromQuery[bool | None] = None) -> list[TodoItem]:
+    if done is None:
+        return TODO_LIST
+    return [item for item in TODO_LIST if item.done == done]
 
 
 def create_app(
@@ -75,6 +80,15 @@ def create_app(
 
     return Litestar(
         route_handlers=[index, get_book, get_list],
+        openapi_config=OpenAPIConfig(
+            title="litestar-tests API",
+            version="1.0.0",
+            render_plugins=[
+                RedocRenderPlugin(version="v2.5.4"),  # Pin to v2.x instead of "latest"
+                SwaggerRenderPlugin(),
+                ScalarRenderPlugin(),
+            ],
+        ),
         dependencies=app_dependencies,
         lifespan=lifespan if lifespan is not None else [],
     )
